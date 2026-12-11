@@ -2,7 +2,7 @@
 name: recipe-website-manager
 title: Recipe Website Manager
 description: Use when maintaining Kenna's bilingual recipe website.
-version: 1.1.2
+version: 1.1.3
 author: Hermes Agent
 license: MIT
 metadata:
@@ -43,7 +43,7 @@ Use for any recipe URL, recipe file, recipe-page correction, homepage reordering
 4. For Pinterest links, extract `resource_response.data.link` from the pin's `resource-response-data` JSON before fetching the recipe; the pin is provenance, not the recipe source.
 4. If the canonical recipe page is WAF-blocked, keep that canonical URL and search the exact title plus domain for same-domain recipe-card surfaces such as `/wprm_print/SLUG` or `/print`. Use search snippets only when they expose the complete card, and cross-check title, author, times, yield, ingredients, and directions against another same-domain result; never substitute a similarly titled recipe from another publisher.
 5. Extract the canonical title, author, description, yield, prep/cook/total times, ingredients, instructions, category, cuisine, and canonical source URL. Link the canonical article, not a print endpoint or search-result URL.
-6. Preserve source quantities and temperatures exactly. Translate them faithfully; metric equivalents may be added but must not silently replace or distort the source.
+6. Preserve source quantities and temperatures exactly. Translate them faithfully; metric equivalents may be added but must not silently replace or distort the source. When a unit is ambiguous—such as `pt.` without an imperial/US standard—retain the original notation and add a concise note instead of guessing a conversion.
 7. If the source omits prep or cook time, display `Not specified` / `No especificada` and add a short source-timing note. Never invent a split merely to fill metadata fields.
 8. For a recipe photo or screenshot, transcribe every visible title, serving, ingredient, quantity, and unit exactly, and determine whether the image cuts off instructions or timing. Search by exact title and distinctive quantities only to recover the same source; never replace it with a similar publisher's recipe.
 9. If instructions are missing, ask for the continuation image first. When the user explicitly authorizes a best-effort reconstruction, build the method only from the supplied ingredients and ordinary cooking technique; state clearly in both language pages that the method was reconstructed, and keep all omitted times marked as unspecified.
@@ -51,12 +51,14 @@ Use for any recipe URL, recipe file, recipe-page correction, homepage reordering
 11. Preserve a user-supplied text or Markdown recipe unchanged as `SLUG-source.EXT`, link it from both subtitles, and require it in the ZIP and Git mirror. Treat a recipe typed directly into chat the same way: save the message verbatim as `SLUG-source.txt` before editing or translating it. If its title conflicts with its ingredients or method, retain the supplied title and add a concise bilingual note describing the mismatch; never silently rename or “correct” the source.
 12. When the user supplies a personal or family method and asks to search the traditional dish, keep the supplied method as the canonical recipe. Use external sources only to confirm names, context, or a clearly separated traditional variation; do not replace flexible family quantities with measurements from another recipe. Mark omitted quantities, yield, and timing as flexible or unspecified.
 13. When a partial document contains distinctive publisher links, quantities, or ingredient wording, locate the exact canonical recipe and compare those fingerprints before completing omitted ingredients, directions, yield, or timing. Attribute the canonical page and state on both language pages that the supplied document was partial and was completed from that source; do not present recovered material as if it appeared in the attachment.
+14. When the user types a complete recipe and then supplies a YouTube link, keep the typed recipe canonical unless they explicitly identify the video as the exact source. Use YouTube's oEmbed endpoint (`https://www.youtube.com/oembed?url=VIDEO_URL&format=json`) to confirm the video title and creator when only attribution is needed, and link the video as a secondary reference without replacing the supplied quantities or method.
 
 ### 3. Create the Bilingual Recipe Pages
 - Create English and Spanish files from the approved page structure, using one concise canonical title without promotional qualifiers.
 - When a source title leads with a person, publication, or brand attribution, use the standalone dish name as the display title and preserve the attribution in the linked source subtitle instead; this keeps indexes concise without losing provenance.
 - Include the reciprocal language switcher, back link, clickable canonical source link, metadata, ingredients, numbered directions, practical tips, category badges, all favicon links, and external `style.css` only.
 - Keep tips grounded in the source or ordinary cooking technique; do not add unsupported claims.
+- Keep proposed experiments, future ideas, and optional variations clearly separate from the canonical ingredients and method; label them as optional in both languages.
 - Determine category from the complete dish presentation, not from one keyword in the title.
 
 ### 4. Update the Compact Homepages

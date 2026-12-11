@@ -35,10 +35,11 @@ Maintain two completely separate persistent lists with identical behavior:
 
 Commands:
 - `Costco [item]` or `c [item]` → add the item to the Costco list
-- `Super [item]` or `s [item]` → add the item to the Super list (accept obvious typos such as `cuper`)
+- `Super [item]` or `s [item]` → add the item to the Super list (accept obvious store-name typos such as `cuper` or `supe`)
 - `c X` → remove Costco item number X **when X is numeric**
 - `s X` → remove Super item number X **when X is numeric**
 - `c finalizada` / `s finalizada` → finalize and renumber only the specified list
+- `clear Costco` / `clear Super` (or an unambiguous Spanish equivalent) → empty only the named list immediately
 
 Disambiguation: after `c` or `s`, numeric text means deletion; non-numeric text means an item to add.
 
@@ -128,10 +129,16 @@ User says: finalizada
 (Gaps eliminated, fresh numbering from 1)
 ```
 
-**This is the ONLY time renumbering happens.** Never renumber during shopping.
-3. Pan
-(Gaps eliminated, fresh numbering from 1)
-```
+**This is the ONLY time renumbering happens.** Never renumber during shopping. Finalizing does not clear the remaining items.
+
+### Step 6: Clear One Store List
+When the user explicitly says `clear Costco`, `clear Super`, `vacía Costco`, or an equally unambiguous command:
+1. Delete every item from only the named store list.
+2. Leave the other store list unchanged.
+3. Reset the cleared list so its next added item starts at 1.
+4. Confirm briefly that the named list is empty.
+
+Do not interpret `finalizada` as `clear`; finalization only compresses numbering for items that remain.
 
 ## Key Rules
 
@@ -142,6 +149,7 @@ User says: finalizada
 5. **Spanish/English:** Accept commands in both languages
 6. **Visual Feedback:** Always confirm when item is added/deleted
 7. **Grouping Logic:** Items deleted in same order = store proximity
+8. **Explicit Clear:** A clear command empties only the named list and resets its numbering; it is different from finalization.
 
 ## Example Workflow
 
@@ -184,15 +192,13 @@ Assistant: 📋 Lista Final:
 
 ## Pitfalls
 
-- ❌ **Renumbering too early:** Don't renumber until "finalizada" is said — THIS IS NON-NEGOTIABLE. User will explicitly correct you if you renumber early.
-- ❌ **Losing deletion order:** Track sequence to understand grouping
-- ❌ **Forgetting items:** Keep persistent list state across messages
-- ❌ **Not acknowledging:** Always confirm additions/deletions with ✅
-- ❌ **Mixing languages:** Support both Spanish and English naturally
-- ❌ **AUTO-RENUMBERING BUG (Session 18):** Agent renumbered list after each deletion despite user instruction not to. User had to explicitly say "Do not renumber until I say finalizada". Now fixed: never renumber gaps until user says "finalizada".
-- ❌ **CONFIRMED AGAIN (Session ~22):** User reinforced: "Do not renumber until I say finalizada" — this is non-negotiable. Maintain gaps in numbering until explicit "finalizada" command. This is the ONLY accepted workflow for this user.
-- ✅ **SESSION 25 FIX:** Added explicit behavior: After "finalizada", MUST renumber remaining items starting from 1 to compress all gaps. User corrected agent for not renumbering after finalizing the list.
-- ✅ **SESSION 25 CLARIFICATION:** After "finalizada" is called, remaining items become the new list (renumbered from 1). New items added after that continue from the highest number. Items only leave the list when user provides their number to delete. Never assume finalizada clears the list — only items explicitly deleted by number are removed.
+- ❌ **Renumbering too early:** Preserve deletion gaps until the named list is explicitly finalized; renumbering after each deletion destroys the user's in-store tracking.
+- ❌ **Confusing finalize with clear:** `finalizada` renumbers remaining items, while an explicit clear command removes every item from only the named list.
+- ❌ **Clearing both stores:** Apply clear, delete, and finalize commands only to the specified store because Costco and Super have independent state.
+- ❌ **Losing deletion order:** Track the sequence because it can encode store proximity.
+- ❌ **Forgetting items:** Persist both lists across messages and sessions.
+- ❌ **Not acknowledging:** Confirm additions, deletions, finalization, and clearing briefly with ✅.
+- ❌ **Rejecting obvious typos:** Accept unambiguous store-name misspellings such as `cuper` and `supe` rather than asking a needless clarification.
 
 ## Proximity-Based Grouping (Optional Advanced Mode)
 
@@ -239,4 +245,5 @@ User removes: 2, 3, 4, 5, 6  (follow same chain)
 ✅ Items displayed with "muestrame la lista"
 ✅ Items deleted by number without renumbering
 ✅ Final list renumbered only on "finalizada"
+✅ Explicit clear empties only the named store and resets its numbering
 ✅ Deletion order tracked for store proximity grouping (optional)
